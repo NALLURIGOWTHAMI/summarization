@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Based Audio Text Summarizer with Translation and Interactive Analysis</title>
+<style>
+body { font-family:'Segoe UI',sans-serif; background:#f8fbfc; margin:0; padding:0; color:#333; }
+header { background:#00d9ff; color:white; padding:15px; text-align:center; font-size:1.5em; }
+main { max-width:900px; margin:30px auto; background:white; padding:20px; border-radius:10px; box-shadow:0 8px 25px rgba(0,0,0,0.1); }
+.upload-box { border:2px dashed #0057ff; padding:40px; text-align:center; border-radius:10px; background:#f0f6ff; }
+.btn-row { margin-top:15px; display:flex; gap:10px; flex-wrap:wrap; }
+button { flex:1; padding:10px; background:#0057ff; color:white; border:none; border-radius:6px; cursor:pointer; }
+textarea { width:100%; height:150px; margin-top:10px; padding:10px; border:1px solid #ccc; border-radius:6px; }
+.translate-row { display:flex; gap:10px; margin-top:10px; }
+h3 { color:#0057ff; margin-top:20px; }
+</style>
+</head>
+<body>
+<header>AI-Based Audio Text Summarizer with Translation and Interactive Analysis</header>
+<main>
+<form method="POST" enctype="multipart/form-data">{% csrf_token %}
+  <div class="upload-box">
+    <p>🎵 Upload audio</p>
+    <input type="file" name="audio_file" accept="audio/*" required>
+    <button type="submit">Upload & Transcribe</button>
+  </div>
+</form>
+
+{% if audio_url %}
+<h3>Listen Uploaded Audio</h3>
+<audio controls>
+  <source src="{{ audio_url }}" type="audio/mpeg">
+  Your browser does not support audio.
+</audio>
+{% endif %}
+
+<form method="POST">{% csrf_token %}
+  <div class="btn-row">
+    <button name="action" value="summarize">Summarize</button>
+    <button name="action" value="mindmap">Mind Map</button>
+    <div class="translate-row">
+      <select name="target_language">
+        <option value="en">English</option><option value="hi">Hindi</option><option value="te">Telugu</option>
+        <option value="ta">Tamil</option><option value="ml">Malayalam</option><option value="kn">Kannada</option>
+      </select>
+      <button name="action" value="translate">Translate</button>
+      <button name="action" value="previous">Previous</button>
+    </div>
+    <button type="button" onclick="toggleQA()">Q/A</button>
+  </div>
+
+  <textarea name="text_to_translate">{% if translated_text %}{{ translated_text }}{% else %}{{ transcript }}{% endif %}</textarea>
+
+  <div class="btn-row">
+    <button name="action" value="speak">🔊 Speak Transcript/Translation</button>
+    <button name="action" value="speak_summary">🔊 Speak Summary</button>
+    <button type="button" onclick="stopSpeaking()">⏹ Stop</button>
+  </div>
+
+  {% if tts_url %}
+  <audio controls autoplay>
+    <source src="{{ tts_url }}" type="audio/mpeg">
+  </audio>
+  {% endif %}
+
+  {% if summary %}
+  <h3>Summary</h3>
+  <textarea readonly>{{ summary }}</textarea>
+  {% endif %}
+
+  <div id="qaSection" style="display:none;">
+    <h3>Ask a Question</h3>
+    <textarea name="question"></textarea>
+    <button name="action" value="qa">Ask</button>
+  </div>
+
+  {% if answer %}<h3>Answer</h3><textarea readonly>{{ answer }}</textarea>{% endif %}
+  {% if mindmap_generated %}
+  <h3>Mind Map</h3>
+  <img src="{{ MEDIA_URL }}mindmap.png" style="max-width:100%;">
+  <a href="{{ MEDIA_URL }}mindmap.png" download>Download Mind Map</a>
+  {% endif %}
+</form>
+</main>
+
+<script>
+function toggleQA() {
+  var e = document.getElementById("qaSection");
+  e.style.display = e.style.display === "none" ? "block" : "none";
+}
+function stopSpeaking() {
+  if (!window.audio) return;
+  window.audio.pause();
+  window.audio.currentTime = 0;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | AI-Based Audio Text Summarizer with Translation and Interactive Analysis</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<div class="container">
+  <input type="checkbox" id="flip">
+  <div class="cover">
+    <div class="front">
+      <img src="{% static 'index.jpg' %}" alt="">
+      <div class="text">
+        <span class="text-1">Every new project is a <br> new adventure</span>
+        <span class="text-2">Let's get connected</span>
+      </div>
+    </div>
+  </div>
+  <div class="forms">
+    <div class="form-content">
+      <div class="login-form">
+        <div class="title">Login</div>
+        {% if error %}<p style="color:red;">{{ error }}</p>{% endif %}
+        <form method="POST">{% csrf_token %}
+          <div class="input-boxes">
+            <div class="input-box">
+              <input type="text" name="username" placeholder="Username" required>
+            </div>
+            <div class="input-box">
+              <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <div class="button input-box">
+              <input type="submit" value="Login">
+            </div>
+            <div class="text sign-up-text">
+              Don't have an account?
+              <a href="{% url 'summarizerapp:register' %}">Signup now</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
